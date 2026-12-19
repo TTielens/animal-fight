@@ -18,7 +18,11 @@
 :root{color-scheme:dark;--bg:#0e3532;--deep:#082321;--ink:#f3f7e9;--muted:#b9d3c6;--gold:#ffc531;--lime:#9be04a;--red:#ff5a4e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1040px;margin:0 auto;padding:14px 16px 10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1040px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 10px calc(16px + env(safe-area-inset-left))}
+#stage.menu{border:0;box-shadow:none;background:none;overflow:visible;border-radius:0}
+#stage.menu canvas#c,#stage.menu #touch{display:none}
+#stage.menu #panel{position:static;background:none;overflow:visible;padding:4px 0 calc(16px + env(safe-area-inset-bottom))}
+@media (pointer:coarse){.help{display:none}}
 h1{font:400 clamp(30px,5vw,46px)/1.05 "Lilita One",Nunito,sans-serif;margin:0;letter-spacing:.5px}
 h1 b{color:var(--lime);font-weight:400}
 .pill{display:flex;align-items:center;gap:8px;background:var(--deep);border:2px solid #1d5a54;border-radius:999px;padding:6px 14px 6px 10px;font-weight:800;font-size:20px;color:var(--gold)}
@@ -65,7 +69,7 @@ button:focus-visible,.an:focus-visible{outline:3px solid #fff;outline-offset:2px
 #touch button{width:74px;height:74px;border-radius:50%;font-size:14px;background:rgba(255,255,255,.22);color:#fff;border:3px solid rgba(255,255,255,.5)}
 #touch #tAtk{background:rgba(255,197,49,.45)}
 @media (pointer:coarse){#touch{display:flex}}
-#quit{display:none;position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);min-height:36px;padding:0 14px;font-size:14px;background:rgba(6,30,28,.75);color:#fff;border:2px solid rgba(255,255,255,.35)}
+#quit{display:none;position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));left:calc(12px + env(safe-area-inset-left));min-height:36px;padding:0 14px;font-size:14px;background:rgba(6,30,28,.75);color:#fff;border:2px solid rgba(255,255,255,.35)}
 body.playing{overflow:hidden;height:100dvh;overscroll-behavior:none}
 #stage,#stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body.playing,body.playing *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -86,7 +90,7 @@ kbd{background:var(--deep);border:1px solid #2b6a62;border-radius:5px;padding:0 
   <div class="pill" title="Trophies"><svg class="cup" viewBox="0 0 24 24"><path fill="#ffc531" d="M6 3h12v3h3v2a5 5 0 0 1-4.6 5A6 6 0 0 1 13 16v3h4v2H7v-2h4v-3a6 6 0 0 1-3.4-3A5 5 0 0 1 3 8V6h3zm0 5H5a3 3 0 0 0 1.3 2.4A8 8 0 0 1 6 8m12 0v.4a8 8 0 0 1-.3 2A3 3 0 0 0 19 8z"/></svg><span id="tro">0</span></div>
 </header>
 <main>
-  <div id="stage">
+  <div id="stage" class="menu">
     <canvas id="c" width="960" height="600" aria-label="Game arena"></canvas>
     <button id="quit" type="button" aria-label="Stop playing">Stop</button>
     <div id="touch"><button id="tSpec" type="button">Jump</button><button id="tAtk" type="button">Tongue</button></div>
@@ -583,7 +587,7 @@ function gameOver(){
 /* ---------- shop ---------- */
 function showPanel(title,msg){
  $('ttl').textContent=title;if(msg)$('msg').innerHTML=msg;
- $('panel').hidden=false;buildShop();
+ $('panel').hidden=false;$('stage').classList.add('menu');buildShop();
 }
 function buildShop(){
  $('tro').textContent=save.trophies;
@@ -633,7 +637,7 @@ $('ups').addEventListener('click',e=>{const b=e.target.closest('.buy');if(!b||b.
 $('play').addEventListener('click',()=>{
  initAudio();document.body.classList.add('playing');
  try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen).call(d).catch(()=>{})}catch(e){}
- fit();newGame();$('panel').hidden=true;run=true;cv.focus();
+ $('stage').classList.remove('menu');fit();newGame();$('panel').hidden=true;run=true;cv.focus();
 });
 function leave(){document.body.classList.remove('playing');try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}requestAnimationFrame(fit)}
 $('quit').addEventListener('click',()=>{if(run&&G)gameOver()});
